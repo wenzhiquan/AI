@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI时代岗位风险自测表</title>
+
+<style>
+  :root {
+    --bg: #0f0f13;
+    --card: #1a1a24;
+    --card-hover: #22223a;
+    --border: #2a2a40;
+    --text: #e4e4ef;
+    --text-sec: #9898b0;
+    --accent: #6c5ce7;
+    --accent-light: #a29bfe;
+    --green: #00cec9;
+    --yellow: #fdcb6e;
+    --orange: #e17055;
+    --red: #d63031;
+    --green-bg: rgba(0,206,201,.08);
+    --yellow-bg: rgba(253,203,110,.08);
+    --orange-bg: rgba(225,112,85,.08);
+    --red-bg: rgba(214,48,49,.08);
+    --radius: 16px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+  #app {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 24px 16px 80px;
+  }
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 48px 0 32px;
+  }
+  .header .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent), var(--accent-light));
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 14px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+  }
+  .header h1 {
+    font-size: 32px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #fff 30%, var(--accent-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+  .header p {
+    color: var(--text-sec);
+    font-size: 15px;
+  }
+  .header .meta {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 20px;
+    font-size: 13px;
+    color: var(--text-sec);
+  }
+  .header .meta span { display:flex; align-items:center; gap:6px; }
+
+  /* Progress */
+  .progress-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(15,15,19,.85);
+    backdrop-filter: blur(12px);
+    padding: 12px 0;
+    margin: 0 -16px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--accent-light));
+    border-radius: 4px;
+    transition: width .4s ease;
+    width: 0%;
+  }
+  .progress-text {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-sec);
+    margin-top: 6px;
+  }
+
+  /* Section */
+  .section {
+    margin-top: 36px;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .section-num {
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 15px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .section-header h2 {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .section-desc {
+    color: var(--text-sec);
+    font-size: 13px;
+    margin-bottom: 16px;
+    padding-left: 48px;
+  }
+
+  /* Question Card */
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 12px;
+    transition: all .25s ease;
+  }
+  .q-card:hover { background: var(--card-hover); }
+  .q-card.answered { border-color: var(--accent); }
+  .q-num {
+    font-size: 12px;
+    color: var(--text-sec);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .q-text {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .q-hint {
+    font-size: 13px;
+    color: var(--text-sec);
+    margin-bottom: 14px;
+  }
+  .q-options {
+    display: flex;
+    gap: 10px;
+  }
+  .q-btn {
+    flex: 1;
+    padding: 10px 0;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s ease;
+  }
+  .q-btn:hover { border-color: var(--accent); background: rgba(108,92,231,.1); }
+  .q-btn.selected-yes {
+    border-color: var(--orange);
+    background: rgba(225,112,85,.15);
+    color: var(--orange);
+  }
+  .q-btn.selected-no {
+    border-color: var(--green);
+    background: rgba(0,206,201,.15);
+    color: var(--green);
+  }
+
+  /* Result */
+  .result-area { display:none; margin-top: 40px; }
+  .result-area.show { display:block; }
+  .result-card {
+    border-radius: var(--radius);
+    padding: 32px 28px;
+    border: 1px solid var(--border);
+  }
+  .result-score-wrap { text-align:center; margin-bottom: 24px; }
+  .result-score {
+    font-size: 64px;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .result-score small { font-size: 20px; font-weight: 500; color: var(--text-sec); }
+  .result-level {
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 12px;
+  }
+  .result-title {
+    font-size: 22px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .result-body { font-size: 14px; color: var(--text-sec); line-height: 1.9; }
+  .result-body strong { color: var(--text); }
+  .result-body ul { padding-left: 20px; margin: 10px 0; }
+  .result-body li { margin-bottom: 6px; }
+  .result-recommend {
+    margin-top: 20px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: rgba(108,92,231,.08);
+    border: 1px solid rgba(108,92,231,.2);
+    font-size: 14px;
+  }
+  .result-recommend a { color: var(--accent-light); text-decoration: none; font-weight: 600; }
+
+  /* Buttons */
+  .actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+  .btn-main {
+    flex: 1;
+    min-width: 140px;
+    padding: 14px 24px;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-outline {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--text);
+  }
+  .btn-outline:hover { border-color: var(--accent); }
+  .btn-submit {
+    display: none;
+    width: 100%;
+    padding: 16px;
+    margin-top: 32px;
+    border: none;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--accent), var(--accent-light));
+    color: #fff;
+    transition: all .3s;
+  }
+  .btn-submit.show { display: block; }
+  .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(108,92,231,.3); }
+
+  /* Footer CTA */
+  .footer-cta {
+    text-align: center;
+    margin-top: 48px;
+    padding: 32px 24px;
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+  .footer-cta h3 { font-size: 18px; margin-bottom: 12px; }
+  .footer-cta p { font-size: 13px; color: var(--text-sec); margin-bottom: 6px; }
+
+
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(20px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+  .section { animation: fadeUp .5s ease both; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Header -->
+  <div class="header">
+    <div class="badge">🧪 AI RISK TEST</div>
+    <h1>AI时代岗位风险自测表</h1>
+    <p>20道题 · 3分钟 · 测出你的岗位风险等级</p>
+    <div class="meta">
+      <span>📝 20道选择题</span>
+      <span>⏱️ 约3分钟</span>
+      <span>📊 4个等级</span>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text">
+      <span id="progressLabel">已完成 0/20</span>
+      <span id="progressPct">0%</span>
+    </div>
+  </div></div>
+
+<script>
+// ── Data ──
+const sections = [
+  {
+    title: "你的日常工作长啥样？",
+    color: "#6c5ce7",
+    desc: "这部分测的是：你现在每天干的活儿，有多少能被AI直接拿走",
+    questions: [
+      { text: `你的工作有超过一半的时间在做\u201C重复性操作\u201D？`, hint: "比如填表、搬数据、复制粘贴、整理格式" },
+      { text: `你的核心工作成果，主要靠\u201C信息搬运\u201D而不是\u201C信息加工\u201D？`, hint: "比如把A系统的东西搬到B系统，把领导说的话原样整理成文档" },
+      { text: "你的工作基本可以写成一份详细的SOP，让新人照着做？", hint: "" },
+      { text: "你一周里跟人深度沟通的时间不超过3小时？", hint: "不是开会念PPT那种" },
+      { text: `你的工作不太需要\u201C理解对方情绪\u201D或\u201C察言观色\u201D？`, hint: "" },
+      { text: "你每天干的活儿，换一个同岗位的人来干，结果基本没差别？", hint: "" },
+    ]
+  },
+  {
+    title: "你的能力结构啥情况？",
+    color: "#a29bfe",
+    desc: "这部分测的是：你身上有没有AI短期内搞不定的东西",
+    questions: [
+      { text: "过去一年里，你没有学过任何工作以外的新技能？", hint: "" },
+      { text: "如果让你独立拆解一个从没做过的项目，你会觉得无从下手？", hint: "" },
+      { text: `在团队里，你更多是\u201C被安排任务\u201D而不是\u201C提出方案\u201D？`, hint: "" },
+      { text: `你很少主动问\u201C为什么要做这件事\u201D，通常领导说做就做？`, hint: "" },
+      { text: `你觉得自己最大的优势是\u201C执行力强\u201D/\u201C效率高\u201D/\u201C不出错\u201D？`, hint: "" },
+      { text: "跨部门协作或者对外沟通不是你的强项？", hint: "" },
+      { text: `你很难用一句话说清楚\u201C我这个岗位不可替代的价值是什么\u201D？`, hint: "" },
+    ]
+  },
+  {
+    title: "你和AI的关系咋样？",
+    color: "#fd79a8",
+    desc: "这部分测的是：你目前对AI的认知和使用程度",
+    questions: [
+      { text: "你目前完全没有在工作中用过任何AI工具？", hint: "" },
+      { text: `你用AI基本只会说\u201C帮我写个XX\u201D这种简单指令？`, hint: "" },
+      { text: `你觉得\u201C学AI\u201D就是\u201C学会用ChatGPT/豆包/Kimi\u201D？`, hint: "" },
+      { text: "你从来没想过怎么用AI优化自己的工作流程？", hint: "" },
+    ]
+  },
+  {
+    title: "你的行业和位置",
+    color: "#00cec9",
+    desc: "这部分测的是：你所在的赛道本身抗不抗风",
+    questions: [
+      { text: "你所在的行业正在大规模引入AI或自动化工具？", hint: "比如客服、翻译、设计、金融风控、内容生产" },
+      { text: "你目前的职级在公司属于基层执行岗？", hint: "非管理 / 非专家" },
+      { text: "你所在公司最近一年有过因AI/自动化而缩减人员的情况？", hint: "" },
+    ]
+  }
+];
+
+const results = [
+  {
+    min:0, max:5, level:"🟢 安全区", label:"AI帮你赚更多", color:"var(--green)", bg:"var(--green-bg)",
+    body:`<p>恭喜你，你现在的位置相当稳。</p>
+<p>你的工作大概率涉及<strong>复杂决策、深度沟通、创造性输出</strong>这些AI短期内还搞不定的事儿。</p>
+<p>但稳不代表可以躺平——你现在要做的是：</p>
+<ul>
+<li>主动把AI变成你的<strong>"加速器"</strong>，让你本来就强的能力再放大3倍</li>
+<li>尝试用AI把那些琐碎的杂活儿自动化，把时间省出来做更有价值的事</li>
+<li>你是最适合"指挥AI"的人，别浪费这个优势</li>
+</ul>`,
+    rec:"📌 推荐阅读：「别和AI拼效率，拼人味」"
+  },
+  {
+    min:6, max:10, level:"🟡 观察区", label:"暂时安全，但别大意", color:"var(--yellow)", bg:"var(--yellow-bg)",
+    body:`<p>你现在还OK，但脚底下的地板已经开始松了。</p>
+<p>你的工作里有一部分是安全的，但也有一部分<strong>正在被AI蚕食</strong>。</p>
+<p>你现在要做的是：</p>
+<ul>
+<li>认真盘一下：你每天的工作里，哪些是"只有你能做的"，哪些是"AI也能做的"</li>
+<li>把后者尽快用AI替代掉，把省下来的时间投入到前者</li>
+<li>开始刻意练习<strong>"定义问题"的能力</strong>——先想30秒"这件事的本质是什么"</li>
+<li>未来半年内至少掌握2-3个AI工具的进阶用法</li>
+</ul>`,
+    rec:"📌 推荐阅读：「未来10年最值得投资的3项能力」"
+  },
+  {
+    min:11, max:15, level:"🟠 预警区", label:"该动起来了", color:"var(--orange)", bg:"var(--orange-bg)",
+    body:`<p>你现在的处境不太妙，但还来得及。</p>
+<p>你的工作可能大量集中在<strong>"执行层"</strong>，而且可替代性比较高。你这个位置正好是AI第一波冲击的<strong>重灾区</strong>。</p>
+<p>但注意，来得及 ≠ 可以慢慢来。你现在必须做的是：</p>
+<ul>
+<li>立刻开始学习至少一个AI工具，并且在实际工作中用起来</li>
+<li>找到你工作中"最不容易被替代"的那20%，想办法把这20%变成你的核心标签</li>
+<li>跟你的领导或行业前辈聊一次：你这个岗位未来3年会变成什么样？</li>
+<li>认真考虑内部转岗或者技能升级的方向</li>
+</ul>`,
+    rec:"📌 推荐阅读：「别再盲目学工具了！AI时代真正该学的是这4件事」"
+  },
+  {
+    min:16, max:20, level:"🔴 危险区", label:"不是焦虑，是该行动了", color:"var(--red)", bg:"var(--red-bg)",
+    body:`<p>先深呼吸。看到这个分数你可能心里一紧，但——</p>
+<p><strong>看到问题，本身就是解决问题的第一步。</strong></p>
+<p>你现在的岗位确实面临很大的AI替代风险。但大部分人连测都不敢测。你愿意面对这个分数，说明你比很多人勇敢。</p>
+<p>你现在最重要的3件事：</p>
+<ul>
+<li><strong>别慌，但要快。</strong>给自己定一个90天的"能力升级计划"，每天拿出哪怕30分钟来学新东西</li>
+<li><strong>别只学工具，先学"思考"。</strong>从"接活"变成"拆活"开始练起</li>
+<li><strong>找到一个"AI做不了但你能做"的方向。</strong>可能是面对面沟通、可能是审美判断、可能是行业人脉</li>
+</ul>
+<p style="margin-top:12px;"><strong>记住：AI是放大器，你才是信号源。</strong>分数高只是说明你现在的信号有点弱，不代表你没有信号。从今天开始增强信号，一切都来得及。</p>`,
+    rec:"📌 推荐阅读：「30岁转型来得及吗？AI时代的年龄真相」"
+  }
+];
+
+// ── Render ──
+const app = document.getElementById('app');
+let qIndex = 0;
+const answers = {};
+
+// Build sections
+sections.forEach((sec, si) => {
+  const div = document.createElement('div');
+  div.className = 'section';
+  div.style.animationDelay = (si * .1) + 's';
+  let html = `
+    <div class="section-header">
+      <div class="section-num" style="background:${sec.color}">P${si+1}</div>
+      <h2>${sec.title}</h2>
+    </div>
+    <div class="section-desc">${sec.desc}</div>`;
+  sec.questions.forEach((q, qi) => {
+    const gIdx = qIndex++;
+    html += `
+    <div class="q-card" id="qcard-${gIdx}">
+      <div class="q-num">第 ${gIdx+1} 题 / 共 20 题</div>
+      <div class="q-text">${q.text}</div>
+      ${q.hint ? `<div class="q-hint">${q.hint}</div>` : ''}
+      <div class="q-options">
+        <button class="q-btn" data-q="${gIdx}" data-v="1" onclick="answer(this)">✋ 是</button>
+        <button class="q-btn" data-q="${gIdx}" data-v="0" onclick="answer(this)">👌 否</button>
+      </div>
+    </div>`;
+  });
+  div.innerHTML = html;
+  app.appendChild(div);
+});
+
+// Submit button
+const submitBtn = document.createElement('button');
+submitBtn.className = 'btn-submit';
+submitBtn.id = 'submitBtn';
+submitBtn.textContent = '🎯 查看我的测试结果';
+submitBtn.onclick = showResult;
+app.appendChild(submitBtn);
+
+// Result area
+const resultArea = document.createElement('div');
+resultArea.className = 'result-area';
+resultArea.id = 'resultArea';
+app.appendChild(resultArea);
+
+// Footer CTA
+const footerCta = document.createElement('div');
+footerCta.className = 'footer-cta';
+footerCta.id = 'footerCta';
+footerCta.style.display = 'none';
+footerCta.innerHTML = `
+  <h3>这份自测表帮到你了吗？</h3>
+  <p>📌 记得收藏，过3个月再测一次，看看自己有没有进步</p>
+  <p>💬 评论区告诉我你的分数和岗位，我会挑高赞的单独分析</p>
+  <p>📎 想要「AI时代能力升级路线图」？回复「路线图」我私信发你</p>
+  <p style="margin-top:12px;">@你身边那个天天焦虑AI的朋友，让他也测测 ❤️</p>`;
+app.appendChild(footerCta);
+
+// ── Logic ──
+function answer(btn) {
+  const q = btn.dataset.q;
+  const v = parseInt(btn.dataset.v);
+  answers[q] = v;
+  // Update UI
+  const card = document.getElementById('qcard-' + q);
+  card.classList.add('answered');
+  card.querySelectorAll('.q-btn').forEach(b => {
+    b.classList.remove('selected-yes', 'selected-no');
+  });
+  btn.classList.add(v === 1 ? 'selected-yes' : 'selected-no');
+
+  // Progress
+  const done = Object.keys(answers).length;
+  const pct = Math.round(done / 20 * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `已完成 ${done}/20`;
+  document.getElementById('progressPct').textContent = pct + '%';
+
+  // Show submit
+  if (done === 20) {
+    submitBtn.classList.add('show');
+    submitBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+function showResult() {
+  const score = Object.values(answers).reduce((a,b) => a+b, 0);
+  const r = results.find(r => score >= r.min && score <= r.max);
+
+  resultArea.innerHTML = `
+    <div class="result-card" style="background:${r.bg}; border-color: ${r.color}30;">
+      <div class="result-score-wrap">
+        <div class="result-score" style="color:${r.color}">${score}<small> / 20</small></div>
+        <div class="result-level" style="background:${r.color}20; color:${r.color}">${r.level}</div>
+      </div>
+      <div class="result-title">「${r.label}」</div>
+      <div class="result-body">${r.body}</div>
+      <div class="result-recommend">${r.rec}</div>
+      <div class="actions">
+        <button class="btn-main btn-outline" onclick="resetTest()">🔄 重新测试</button>
+      </div>
+    </div>`;
+  resultArea.classList.add('show');
+  document.getElementById('footerCta').style.display = 'block';
+  submitBtn.style.display = 'none';
+  resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function resetTest() {
+  Object.keys(answers).forEach(k => delete answers[k]);
+  document.querySelectorAll('.q-card').forEach(c => c.classList.remove('answered'));
+  document.querySelectorAll('.q-btn').forEach(b => b.classList.remove('selected-yes','selected-no'));
+  document.getElementById('progressFill').style.width = '0%';
+  document.getElementById('progressLabel').textContent = '已完成 0/20';
+  document.getElementById('progressPct').textContent = '0%';
+  submitBtn.classList.remove('show');
+  submitBtn.style.display = '';
+  resultArea.classList.remove('show');
+  document.getElementById('footerCta').style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+</script>
+</body>
+</html>
